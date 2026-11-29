@@ -1,89 +1,76 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { FiSearch, FiMapPin } from 'react-icons/fi'
+import { toast } from 'react-toastify'
 import Container from '../../components/container'
+import { supabase } from '../../service/supabaseClient'
 
 interface CarProps {
   id: string
   name: string
+  model: string
   year: string
-  km: string
+  km: number
   price: number
   city: string
-  image: string
+  images: { path: string; url: string }[]
 }
 
-const cars: CarProps[] = [
-  {
-    id: '1',
-    name: 'Caoa Chery',
-    year: '2026/2026',
-    km: '0 Km',
-    price: 20000000,
-    city: 'Kinaxixe, Luanda',
-    image:
-      'https://midiawm1.webmotors.com.br/wp-content/uploads/2026/11/23180719/Caoa-Chery-Tiggo-8-Pro-PHEV-5.webp'
-  },
-  {
-    id: '2',
-    name: 'Caoa Chery',
-    year: '2026/2026',
-    km: '0 Km',
-    price: 20000000,
-    city: 'Kinaxixe, Luanda',
-    image:
-      'https://midiawm1.webmotors.com.br/wp-content/uploads/2026/11/23180719/Caoa-Chery-Tiggo-8-Pro-PHEV-5.webp'
-  },
-  {
-    id: '3',
-    name: 'Caoa Chery',
-    year: '2026/2026',
-    km: '0 Km',
-    price: 20000000,
-    city: 'Kinaxixe, Luanda',
-    image:
-      'https://midiawm1.webmotors.com.br/wp-content/uploads/2026/11/23180719/Caoa-Chery-Tiggo-8-Pro-PHEV-5.webp'
-  },
-  {
-    id: '4',
-    name: 'Caoa Chery',
-    year: '2026/2026',
-    km: '0 Km',
-    price: 20000000,
-    city: 'Kinaxixe, Luanda',
-    image:
-      'https://midiawm1.webmotors.com.br/wp-content/uploads/2026/11/23180719/Caoa-Chery-Tiggo-8-Pro-PHEV-5.webp'
-  },
-  {
-    id: '5',
-    name: 'Caoa Chery',
-    year: '2026/2026',
-    km: '0 Km',
-    price: 20000000,
-    city: 'Kinaxixe, Luanda',
-    image:
-      'https://midiawm1.webmotors.com.br/wp-content/uploads/2026/11/23180719/Caoa-Chery-Tiggo-8-Pro-PHEV-5.webp'
-  },
-  {
-    id: '6',
-    name: 'Caoa Chery',
-    year: '2026/2026',
-    km: '0 Km',
-    price: 20000000,
-    city: 'Kinaxixe, Luanda',
-    image:
-      'https://midiawm1.webmotors.com.br/wp-content/uploads/2026/11/23180719/Caoa-Chery-Tiggo-8-Pro-PHEV-5.webp'
+const formatPrice = (value: number) =>
+  new Intl.NumberFormat('pt-AO', {
+    style: 'currency',
+    currency: 'AOA',
+    maximumFractionDigits: 0
+  }).format(value)
+
+// busca os carros; se houver texto, filtra pelo nome
+async function getCars(search = '') {
+  let query = supabase
+    .from('cars')
+    .select('id, name, model, year, km, price, city, images')
+    .order('created_at', { ascending: false })
+
+  if (search.trim() !== '') {
+    query = query.ilike('name', `%${search.trim()}%`)
   }
-]
+
+  return await query
+}
 
 export default function Home() {
   const [input, setInput] = useState('')
+  const [cars, setCars] = useState<CarProps[]>([])
+  const [loading, setLoading] = useState(true)
 
-  function handleSearch(e: FormEvent) {
+  useEffect(() => {
+    async function loadCars() {
+      const { data, error } = await getCars()
+
+      if (error) {
+        console.log(error)
+        toast.error('Erro ao carregar os carros')
+      } else {
+        setCars(data as CarProps[])
+      }
+      setLoading(false)
+    }
+
+    loadCars()
+  }, [])
+
+  async function handleSearch(e: FormEvent) {
     e.preventDefault()
-    if (input.trim() === '') return
-    // aqui vai a lógica da pesquisa
-    console.log(input)
+    setLoading(true)
+
+    const { data, error } = await getCars(input)
+
+    if (error) {
+      console.log(error)
+      toast.error('Erro ao pesquisar')
+    } else {
+      setCars(data as CarProps[])
+    }
+    setLoading(false)
   }
 
   return (
@@ -111,7 +98,7 @@ export default function Home() {
             />
             <button
               type="submit"
-              className="h-10 shrink-0 rounded-full bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-700"
+              className="h-10 shrink-0 cursor-pointer rounded-full bg-blue-600 px-6 text-sm font-medium text-white transition hover:bg-blue-700"
             >
               Buscar
             </button>
@@ -123,30 +110,45 @@ export default function Home() {
         Carros novos e usados em Luanda
       </h2>
 
+      {loading && (
+        <p className="py-10 text-center text-slate-500">A carregar...</p>
+      )}
+
+      {!loading && cars.length === 0 && (
+        <p className="py-10 text-center text-slate-500">
+          Nenhum carro encontrado.
+        </p>
+      )}
+
       <main className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-2 lg:grid-cols-3">
         {cars.map(car => (
           <article
             key={car.id}
             className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
           >
-            <div className={`aspect-4/3 overflow-hidden bg-slate-100`}>
-              <img
-                src={car.image}
-                alt={`Imagem do ${car.name}`}
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-              />
+            <div className="aspect-4/3 overflow-hidden bg-slate-100">
+              {car.images?.[0] && (
+                <img
+                  src={car.images[0].url}
+                  alt={`Imagem do ${car.name}`}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+              )}
             </div>
 
             <div className="p-4">
               <p className="truncate text-lg font-bold text-slate-900">
                 {car.name}
               </p>
+              <p className="truncate text-sm text-slate-500">{car.model}</p>
 
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className="text-sm text-slate-500">
-                  {car.year} | {car.km}
+                  {car.year} | {car.km.toLocaleString('pt-AO')} Km
                 </span>
-                <strong className="text-lg text-blue-600">{car.price}</strong>
+                <strong className="text-lg text-blue-600">
+                  {formatPrice(car.price)}
+                </strong>
               </div>
 
               <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-sm text-slate-500">
