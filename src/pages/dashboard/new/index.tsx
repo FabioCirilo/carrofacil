@@ -5,13 +5,22 @@ import { useForm } from 'react-hook-form'
 import z from 'zod'
 import Input from '../../../components/input'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { supabase } from '../../../service/supabaseClient'
+import { toast } from 'react-toastify'
+import { useState } from 'react'
 
 const schema = z.object({
   name: z.string().nonempty('Nome de carro e obrigatorio'),
   model: z.string().nonempty('O modelo do carro é obrigatorio'),
   years: z.string().nonempty('O ano do carro é obrigatorio'),
-  km: z.string().nonempty('A quilometragem e obrigatoria'),
-  valor: z.string().nonempty('o valor é obrigatorio'),
+  km: z
+    .string()
+    .nonempty('A quilometragem e obrigatoria')
+    .refine(v => !isNaN(Number(v)), { message: 'Digite apenas números' }),
+  valor: z
+    .string()
+    .nonempty('o valor é obrigatorio')
+    .refine(v => !isNaN(Number(v)), { message: 'Digite apenas números' }),
   city: z.string().nonempty('Informe a cidade'),
   whatsapp: z
     .string()
@@ -39,8 +48,31 @@ export default function New() {
     mode: 'onChange'
   })
 
-  function onSubmit(data: FormData) {
-    console.log(data)
+  const [loading, setLoading] = useState(false)
+
+  async function onSubmit(data: FormData) {
+    setLoading(true)
+
+    const { error } = await supabase.from('cars').insert({
+      name: data.name,
+      model: data.model,
+      year: data.years,
+      km: Number(data.km),
+      price: Number(data.valor),
+      city: data.city,
+      whatsapp: data.whatsapp,
+      description: data.descricao
+    })
+
+    setLoading(false)
+
+    if (error) {
+      console.log(error)
+      toast.error('Erro ao cadastrar o carro')
+      return
+    }
+
+    toast.success('Carro cadastrado com sucesso')
     reset()
   }
 
@@ -185,9 +217,10 @@ export default function New() {
 
         <button
           type="submit"
-          className="mt-6 h-11 w-full rounded-xl bg-blue-600 font-medium text-white transition hover:bg-blue-700 active:scale-[0.99]"
+          disabled={loading}
+          className="mt-6 h-11 w-full rounded-xl bg-blue-600 font-medium text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
         >
-          Cadastrar carro
+          {loading ? 'A cadastrar...' : 'Cadastrar carro'}
         </button>
       </form>
     </Container>
