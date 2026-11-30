@@ -7,6 +7,7 @@ import New from './pages/dashboard/new'
 import Login from './pages/login'
 import Register from './pages/register'
 import { Private } from './routes/Private'
+import NotFound from './pages/notFound'
 
 const router = createBrowserRouter([
   {
@@ -43,8 +44,12 @@ const router = createBrowserRouter([
     element: <Login />
   },
   {
-    path: 'register',
+    path: '/register',
     element: <Register />
+  },
+  {
+    path: '/*',
+    element: <NotFound />
   }
 ])
 
