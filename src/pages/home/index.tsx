@@ -4,6 +4,7 @@ import { FiSearch, FiMapPin } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import Container from '../../components/container'
 import { supabase } from '../../service/supabaseClient'
+import { Link } from 'react-router'
 
 interface CarProps {
   id: string
@@ -122,41 +123,40 @@ export default function Home() {
 
       <main className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-2 lg:grid-cols-3">
         {cars.map(car => (
-          <article
-            key={car.id}
-            className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="aspect-4/3 overflow-hidden bg-slate-100">
-              {car.images?.[0] && (
-                <img
-                  src={car.images[0].url}
-                  alt={`Imagem do ${car.name}`}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-              )}
-            </div>
-
-            <div className="p-4">
-              <p className="truncate text-lg font-bold text-slate-900">
-                {car.name}
-              </p>
-              <p className="truncate text-sm text-slate-500">{car.model}</p>
-
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="text-sm text-slate-500">
-                  {car.year} | {car.km.toLocaleString('pt-AO')} Km
-                </span>
-                <strong className="text-lg text-blue-600">
-                  {formatPrice(car.price)}
-                </strong>
+          <Link key={car.id} to={`/car/${car.id}`}>
+            <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <div className="aspect-4/3 overflow-hidden bg-slate-100">
+                {car.images?.[0] && (
+                  <img
+                    src={car.images[0].url}
+                    alt={`Imagem do ${car.name}`}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                )}
               </div>
 
-              <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-sm text-slate-500">
-                <FiMapPin size={16} className="shrink-0" />
-                <span>{car.city}</span>
+              <div className="p-4">
+                <p className="truncate text-lg font-bold text-slate-900">
+                  {car.name}
+                </p>
+                <p className="truncate text-sm text-slate-500">{car.model}</p>
+
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span className="text-sm text-slate-500">
+                    {car.year} | {car.km.toLocaleString('pt-AO')} Km
+                  </span>
+                  <strong className="text-lg text-blue-600">
+                    {formatPrice(car.price)}
+                  </strong>
+                </div>
+
+                <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-sm text-slate-500">
+                  <FiMapPin size={16} className="shrink-0" />
+                  <span>{car.city}</span>
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
+          </Link>
         ))}
       </main>
     </Container>
